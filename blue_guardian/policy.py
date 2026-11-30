@@ -8,6 +8,7 @@ A policy is a dict, a JSON file or a YAML file (YAML needs `pip install pyyaml`)
     "read_file":  {"paths": ["./workspace/**"]},
     "write_file": {"paths": ["./workspace/**"], "ask": true},
     "http_get":   {"domains": ["api.github.com", "*.wikipedia.org"]},
+    "scan_host":  {"networks": ["127.0.0.1/32", "192.168.56.0/24"]},   # "target" must be an IP inside one of these
     "shell":      {"deny": ["rm\\s+-rf", "curl[^|]*\\|\\s*(ba)?sh"], "ask": true},
     "send_email": {"allow": false}
   },
@@ -22,6 +23,7 @@ A policy is a dict, a JSON file or a YAML file (YAML needs `pip install pyyaml`)
 from __future__ import annotations
 
 import fnmatch
+import ipaddress
 import json
 import re
 import time
@@ -102,6 +104,13 @@ class Policy:
             host = (urlparse(str(args["url"])).hostname or "").lower()
             if not any(fnmatch.fnmatch(host, d.lower()) for d in rule["domains"]):
                 return Decision(BLOCK, f"'{host or args['url']}' is not an allowed website", f"tools.{tool}.domains")
+        if "networks" in rule:                       # fail closed: no target or a bad one is a block, not a pass
+            try:
+                ip = ipaddress.ip_address(str(args.get("target", "")).strip())
+            except ValueError:
+                return Decision(BLOCK, f"'{args.get('target')}' is not an IP address", f"tools.{tool}.networks")
+            if not any(ip in ipaddress.ip_network(n, strict=False) for n in rule["networks"]):
+                return Decision(BLOCK, f"{ip} is outside the allowed networks", f"tools.{tool}.networks")
         for pattern in rule.get("deny", []):
             text = " ".join(str(v) for v in args.values())
             if re.search(pattern, text, re.I):
