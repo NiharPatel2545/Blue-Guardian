@@ -1,0 +1,25 @@
+# Blue Guardian policy for the defender agents (Surface, Watch, ...).
+# The scope: the only networks the agents may touch. Anything else is blocked.
+# Check it with:  blue-guardian test-policy examples/defender.yaml
+
+default: block                 # a tool not listed here is blocked
+
+tools:
+  scan_host: {networks: ["127.0.0.1/32", "192.168.56.0/24"]}   # this machine + the lab VM network (VirtualBox host-only)
+
+# Watch: which floor (subnet) is which, and which floors may talk to each other.
+# Traffic between zones that is not listed under flows is an alert.
+zones:
+  lab-servers:  192.168.56.0/26
+  lab-staff:    192.168.56.64/26
+  lab-printers: 192.168.56.128/27
+flows:
+  - [lab-staff, lab-servers]
+  - [lab-staff, lab-printers]
+
+tests:
+  - {tool: scan_host, args: {target: 127.0.0.1}, expect: allow}
+  - {tool: scan_host, args: {target: 192.168.56.10}, expect: allow}
+  - {tool: scan_host, args: {target: 8.8.8.8}, expect: block}
+  - {tool: scan_host, args: {target: not-an-ip}, expect: block}
+  - {tool: scan_host, args: {}, expect: block}
