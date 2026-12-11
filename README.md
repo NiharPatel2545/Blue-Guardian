@@ -13,6 +13,14 @@ between the agent and the world and answers one question each time: **allow, blo
 It is built so it cannot go rogue itself: it never acts. It cannot run a command, send anything or change its own rules.
 It only returns a decision and writes it to an audit log.
 
+## Status: in active development
+
+| | |
+|---|---|
+| **Working today** | Policy rules, taint, kill switch, secret blocking, single-use approvals, tamper-evident audit log, MCP proxy, and the published v4 detector |
+| **Building now** | Defender agents that run inside these rules (early versions of the first two, Surface and Watch, are in `blue_guardian/agents`), and a detector that handles web pages and agent tool output better |
+| **Later** | HTTP service, agent-framework adapters, dashboard |
+
 ## How it works
 
 ```
