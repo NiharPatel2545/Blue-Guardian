@@ -2,7 +2,7 @@
 
 <h1 align="center">Blue Guardian</h1>
 
-<p align="center">A guard for AI agents and MCP tools: rules decide what an agent may do, and a detector reads untrusted text before the agent does.</p>
+<p align="center">Open AI defenders for your systems, held in check by plain-code rules no text can talk past. Today: a guard for AI agents and MCP tools, where rules decide what an agent may do and a detector reads untrusted text before the agent does.</p>
 
 ---
 
